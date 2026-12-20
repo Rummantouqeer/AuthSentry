@@ -31,20 +31,3 @@ Clients: `ClaudeClient` (needs ANTHROPIC_API_KEY; NOT tested against the live AP
 ## Tests
 `python run_tests.py` (19 scenarios + 12 checks) and `python run_tests_ml_llm.py` (29 checks).
 
-
-# STATUS
-
-Run everything: `python run_tests.py; python run_tests_ml_llm.py; python run_tests_v3b.py; python run_tests_ontology.py; python live_demo/run_live_demo.py`
-Results: 19/19 scenarios + 12 checks, 29 ML+LLM checks, 10 extra-feature checks, 14 ontology checks, 8/8 live-demo checks.
-Reports: real_data_report.txt, ablation_report.txt, tuning_report.txt, ml_report.txt, ml_real_report.txt, live_demo_log.txt.
-
-## Testing on a management system
-Done here: a small demo management-system login (`live_demo/`, localhost only) with real HTTP actions (lock account, force reset, block IP).
-To test on YOUR system: (1) make its login write lines like `2026-12-09 10:00:03 AUTH FAIL user=NAME ip=1.2.3.4` (or use sshd logs, or add one regex in adapters.py);
-(2) start with `python agent.py --log your_auth.log --follow --dry-run` and read what it WOULD do; (3) only then write an enforcer (copy live_demo/http_enforcer.py)
-that calls your system's lock / reset / block endpoints. Test only systems you own or may test.
-
-## New in the last round
-Ablation (ablation.py), data-driven threshold search (tune.py - default kept, conservative profile in config_tuned.json), deeper ontology (incident classes inferred by the OWL reasoner,
-ProtectedAccount and TrustedIP policies, cross-check against the rules), human approval for admin locks, 24 h slow-probing review, log-injection safety, live demo.
-Not done: a test against the real Claude API (no key available here - run claude_smoke_test.py yourself), a second real dataset, a dashboard.
