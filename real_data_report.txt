@@ -1,0 +1,45 @@
+REAL LOG: data/real/OpenSSH_2k.clean.log
+  2000 log lines -> 528 login events (527 failed, 1 accepted)
+  23 different attacking IPs (12 with 5+ failures), legitimate IPs: ['119.137.62.142']
+  log covers 06:55 to 11:04 (4.1 hours)
+
+Method                             persistent  any IP let through  stopped legit blocked locks
+                                      (of 12) (of 23)    (of 527)
+AuthSentry (fuzzy + rules)                 10      10          91      436             0     0
+AuthSentry + ML escalation                 11      11          87      440             0     0
+fail2ban-style: 5 fails / 10 min           11      11          80      447             0     0
+fail2ban-style: 10 fails / 10 min           6       6         115      412             0     0
+no protection                               0       0         527        0             0     0
+
+Failures the attacker got BEFORE being blocked (smaller is better):
+IP                total AuthSentry +ML esc. f2b 5/10 f2b 10/10
+183.62.140.253      286          6        6        5        10
+187.141.143.180      80          6        5        5        10
+103.99.0.122         46          5        5        5        10
+112.95.230.3         26          6        5        5        10
+5.188.10.180         17          6        5        5        10
+185.190.58.151       17          7        7        5        10
+123.235.32.19         7          7        7        5     never
+5.36.59.76            6          6        6        5     never
+106.5.5.195           6          6        6        5     never
+119.4.203.64          6          6        5        5     never
+52.80.34.196          5      never    never    never     never
+60.2.12.12            5      never        5        5     never
+
+Accounts locked by AuthSentry on this log: none | with ML escalation: none
+Legitimate user 'fztu' touched by any action: False
+
+Real attackers seen by the models (last failure of each persistent IP, 60-min window):
+IP                fuzzy risk  ML attack prob
+183.62.140.253            95           100%
+187.141.143.180           95           100%
+103.99.0.122              95           100%
+112.95.230.3              95           100%
+5.188.10.180              95           100%
+185.190.58.151            91            97%
+123.235.32.19             71            37%
+5.36.59.76                68            98%
+106.5.5.195               68            98%
+119.4.203.64              68            98%
+60.2.12.12                54            98%
+52.80.34.196              20             1%

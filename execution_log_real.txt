@@ -1,0 +1,277 @@
+AuthSentry v3 started (ACTIVE mode), watching data/real/OpenSSH_2k.clean.log
+  (new account 'root' seen: registered as admin, no MFA)
+
+[ML REVIEW] 07:13:56 root: fuzzy risk 54 is below the alert score, but ML says 100% attack (rate=10.0 (normal ~1.4); minutes=0.5 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 1 at 2026-12-10 07:13:56  (event #10): BRUTE_FORCE
+  account=root (admin)  ip=5.36.59.76  country=unknown
+  [FUZZY account] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R1(p=100), R10(p=85)
+             conflict -> R1 wins (highest priority)
+             FIRE R1 detect brute force:  alert(i) => threat(i, brute_force)
+    cycle 2: ready = R2(p=90), R10(p=85), R5(p=10)
+             conflict -> R2 wins (highest priority)
+             FIRE R2 admin is critical:  threat(i, brute_force) & account(i, admin) => level(i, critical)
+    cycle 3: ready = R10(p=85), R3(p=80), R5(p=10)
+             conflict -> R10 wins (highest priority)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+    cycle 4: ready = R3(p=80)
+             FIRE R3 lock + MFA reset:  level(i, critical) => propose(lock_account), propose(require_mfa_reset)
+  [GUARD] type check + policy check:
+           lock_account: allowed
+  [ACT] ACCOUNT root LOCKED until 07:43:56
+           require_mfa_reset: BLOCKED by policy - account has no MFA enrolled, so there is nothing to reset
+           agent re-plans: try force_password_reset instead
+           block_ip: allowed
+  [ACT] IP 5.36.59.76 BLOCKED until 08:13:56
+           force_password_reset: allowed
+  [ACT] FORCE_PASSWORD_RESET set for root
+  [LLM PROPOSAL] ['lock_account', 'force_password_reset', 'block_ip'] - "brute_force on a admin account with risk 68/100"
+  [ALERT TEXT, template (LLM text rejected)] Security alert: a brute force attack on root from 5.36.59.76 (risk 68/100). Done: lock_account, block_ip, force_password_reset. Blocked by policy: require_mfa_reset (account has no MFA enrolled, so there is nothing to reset).
+
+[ML REVIEW] 07:28:03 112.95.230.3: fuzzy risk 54 is below the alert score, but ML says 100% attack (rate=10.0 (normal ~1.4); minutes=0.5 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 2 at 2026-12-10 07:28:05  (event #16): IP_ATTACK
+  account=pgadmin (unknown)  ip=112.95.230.3  country=unknown
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 112.95.230.3 BLOCKED until 08:28:05
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 68/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 112.95.230.3 (risk 68/100). Done: block_ip.
+
+[ML REVIEW] 07:32:27 root: fuzzy risk 55 is below the alert score, but ML says 89% attack (failures=12.0 (normal ~4.3); foreign=0.0 (normal ~0.2)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 3 at 2026-12-10 07:34:23  (event #43): BRUTE_FORCE
+  account=root (admin)  ip=123.235.32.19  country=unknown
+  [FUZZY account] best window 5 min: 7 failures in 1.9 min = 3.62/min | many=0.75 fast=0.87
+                  score 71.4 = RISK 71/100 -> ALERT
+  [FUZZY source IP] best window 5 min: 7 failures in 1.9 min = 3.62/min | many=0.75 fast=0.87
+                  score 71.4 = RISK 71/100 -> ALERT
+  [ML] attack probability 63% | anomaly: no | unusual: rate=3.6 (normal ~1.4); failures=7.0 (normal ~4.3) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R1(p=100), R10(p=85)
+             conflict -> R1 wins (highest priority)
+             FIRE R1 detect brute force:  alert(i) => threat(i, brute_force)
+    cycle 2: ready = R2(p=90), R10(p=85), R5(p=10)
+             conflict -> R2 wins (highest priority)
+             FIRE R2 admin is critical:  threat(i, brute_force) & account(i, admin) => level(i, critical)
+    cycle 3: ready = R10(p=85), R3(p=80), R5(p=10)
+             conflict -> R10 wins (highest priority)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+    cycle 4: ready = R3(p=80)
+             FIRE R3 lock + MFA reset:  level(i, critical) => propose(lock_account), propose(require_mfa_reset)
+  [GUARD] type check + policy check:
+           lock_account: BLOCKED by policy - account is already locked
+           require_mfa_reset: BLOCKED by policy - account has no MFA enrolled, so there is nothing to reset
+           agent re-plans: try force_password_reset instead
+           block_ip: allowed
+  [ACT] IP 123.235.32.19 BLOCKED until 08:34:23
+           force_password_reset: allowed
+  [ACT] FORCE_PASSWORD_RESET set for root
+  [LLM PROPOSAL] ['lock_account', 'force_password_reset', 'block_ip'] - "brute_force on a admin account with risk 71/100"
+  [ALERT TEXT, template (LLM text rejected)] Security alert: a brute force attack on root from 123.235.32.19 (risk 71/100). Done: block_ip, force_password_reset. Blocked by policy: lock_account (account is already locked); require_mfa_reset (account has no MFA enrolled, so there is nothing to reset).
+  (new account 'uucp' seen: registered as normal, no MFA)
+
+[ML REVIEW] 08:25:15 5.188.10.180: fuzzy risk 54 is below the alert score, but ML says 100% attack (rate=10.0 (normal ~1.4); minutes=0.5 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 4 at 2026-12-10 08:25:18  (event #56): IP_ATTACK
+  account=admin (unknown)  ip=5.188.10.180  country=unknown
+  [FUZZY source IP] best window 5 min: 6 failures in 0.6 min = 10.91/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=10.9 (normal ~1.4); minutes=0.6 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 5.188.10.180 BLOCKED until 09:25:18
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 68/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 5.188.10.180 (risk 68/100). Done: block_ip.
+
+[ML REVIEW] 08:39:59 root: fuzzy risk 54 is below the alert score, but ML says 100% attack (rate=10.0 (normal ~1.4); minutes=0.5 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 5 at 2026-12-10 08:39:59  (event #76): BRUTE_FORCE
+  account=root (admin)  ip=106.5.5.195  country=unknown
+  [FUZZY account] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R1(p=100), R10(p=85)
+             conflict -> R1 wins (highest priority)
+             FIRE R1 detect brute force:  alert(i) => threat(i, brute_force)
+    cycle 2: ready = R2(p=90), R10(p=85), R5(p=10)
+             conflict -> R2 wins (highest priority)
+             FIRE R2 admin is critical:  threat(i, brute_force) & account(i, admin) => level(i, critical)
+    cycle 3: ready = R10(p=85), R3(p=80), R5(p=10)
+             conflict -> R10 wins (highest priority)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+    cycle 4: ready = R3(p=80)
+             FIRE R3 lock + MFA reset:  level(i, critical) => propose(lock_account), propose(require_mfa_reset)
+  [GUARD] type check + policy check:
+           lock_account: allowed
+  [ACT] ACCOUNT root LOCKED until 09:09:59
+           require_mfa_reset: BLOCKED by policy - account has no MFA enrolled, so there is nothing to reset
+           agent re-plans: try force_password_reset instead
+           block_ip: allowed
+  [ACT] IP 106.5.5.195 BLOCKED until 09:39:59
+           force_password_reset: allowed
+  [ACT] FORCE_PASSWORD_RESET set for root
+  [LLM PROPOSAL] ['lock_account', 'force_password_reset', 'block_ip'] - "brute_force on a admin account with risk 68/100"
+  [ALERT TEXT, template (LLM text rejected)] Security alert: a brute force attack on root from 106.5.5.195 (risk 68/100). Done: lock_account, block_ip, force_password_reset. Blocked by policy: require_mfa_reset (account has no MFA enrolled, so there is nothing to reset).
+
+[ML REVIEW] 09:09:56 185.190.58.151: fuzzy risk 54 is below the alert score, but ML says 92% attack (rate=3.1 (normal ~1.4); minutes=2.0 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 6 at 2026-12-10 09:10:06  (event #84): IP_ATTACK
+  account=admin (unknown)  ip=185.190.58.151  country=unknown
+  [FUZZY source IP] best window 5 min: 7 failures in 2.1 min = 3.28/min | many=0.75 fast=0.76
+                  score 65.5 = RISK 65/100 -> ALERT
+  [ML] attack probability 96% | anomaly: no | unusual: failures=7.0 (normal ~4.3); rate=3.3 (normal ~1.4) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 185.190.58.151 BLOCKED until 10:10:06
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 65/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 185.190.58.151 (risk 65/100). Done: block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 7 at 2026-12-10 09:11:34  (event #95): IP_ATTACK
+  account=1234 (unknown)  ip=103.99.0.122  country=unknown
+  [FUZZY source IP] best window 5 min: 5 failures in 0.5 min = 10.00/min | many=0.25 fast=1.00
+                  score 53.8 + 15 spraying (5 accounts) = RISK 69/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=10.0 (normal ~1.4); distinct=5.0 (normal ~1.7) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 103.99.0.122 BLOCKED until 10:11:34
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 69/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 103.99.0.122 (risk 69/100). Done: block_ip.
+
+[ML REVIEW] 09:13:05 root: fuzzy risk 55 is below the alert score, but ML says 91% attack (failures=11.0 (normal ~4.3); minutes=33.3 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 8 at 2026-12-10 09:13:10  (event #129): BRUTE_FORCE
+  account=root (admin)  ip=187.141.143.180  country=unknown
+  [FUZZY account] best window 5 min: 6 failures in 1.6 min = 3.64/min | many=0.50 fast=0.88
+                  score 60.7 = RISK 61/100 -> ALERT
+  [FUZZY source IP] best window 5 min: 5 failures in 0.5 min = 10.00/min | many=0.25 fast=1.00
+                  score 53.8 = RISK 54/100 -> below alert
+  [ML] attack probability 50% | anomaly: no | unusual: rate=3.6 (normal ~1.4); minutes=1.6 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R1(p=100)
+             FIRE R1 detect brute force:  alert(i) => threat(i, brute_force)
+    cycle 2: ready = R2(p=90), R5(p=10)
+             conflict -> R2 wins (highest priority)
+             FIRE R2 admin is critical:  threat(i, brute_force) & account(i, admin) => level(i, critical)
+    cycle 3: ready = R3(p=80), R5(p=10)
+             conflict -> R3 wins (highest priority)
+             FIRE R3 lock + MFA reset:  level(i, critical) => propose(lock_account), propose(require_mfa_reset)
+  [GUARD] type check + policy check:
+           lock_account: allowed
+  [ACT] ACCOUNT root LOCKED until 09:43:10
+           require_mfa_reset: BLOCKED by policy - account has no MFA enrolled, so there is nothing to reset
+           agent re-plans: try force_password_reset instead
+           force_password_reset: allowed
+  [ACT] FORCE_PASSWORD_RESET set for root
+  [LLM PROPOSAL] ['lock_account', 'force_password_reset', 'block_ip'] - "brute_force on a admin account with risk 61/100"
+           block_ip: guard allows it, but it is not in the rules' plan -> NOT executed (human review)
+  [ALERT TEXT, template (LLM text rejected)] Security alert: a brute force attack on root from 187.141.143.180 (risk 61/100). Done: lock_account, force_password_reset. Blocked by policy: require_mfa_reset (account has no MFA enrolled, so there is nothing to reset).
+  [REVIEW] this incident is flagged for a human to look at
+
+--------------------------------------------------------------------------
+INCIDENT 9 at 2026-12-10 09:13:15  (event #130): IP_ATTACK
+  account=root (admin)  ip=187.141.143.180  country=unknown
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 187.141.143.180 BLOCKED until 10:13:15
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a admin account with risk 68/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 187.141.143.180 (risk 68/100). Done: block_ip.
+
+[ML REVIEW] 09:31:34 root: fuzzy risk 55 is below the alert score, but ML says 94% attack (failures=14.0 (normal ~4.3); minutes=51.8 (normal ~17.6)). No action taken - please review.
+  (new account 'fztu' seen: registered as normal, no MFA)
+
+[ML REVIEW] 10:05:03 root: fuzzy risk 55 is below the alert score, but ML says 94% attack (failures=11.0 (normal ~4.3); minutes=53.5 (normal ~17.6)). No action taken - please review.
+
+[ML REVIEW] 10:14:10 119.4.203.64: fuzzy risk 54 is below the alert score, but ML says 100% attack (rate=10.0 (normal ~1.4); minutes=0.5 (normal ~17.6)). No action taken - please review.
+
+--------------------------------------------------------------------------
+INCIDENT 10 at 2026-12-10 10:14:13  (event #222): IP_ATTACK
+  account=admin (unknown)  ip=119.4.203.64  country=unknown
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 119.4.203.64 BLOCKED until 11:14:13
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 68/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 119.4.203.64 (risk 68/100). Done: block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 11 at 2026-12-10 10:54:39  (event #230): IP_ATTACK
+  account=root (admin)  ip=183.62.140.253  country=unknown
+  [FUZZY account] best window 60 min: 9 failures in 49.8 min = 0.18/min | many=1.00 fast=0.00
+                  score 55.0 = RISK 55/100 -> below alert
+  [FUZZY source IP] best window 5 min: 6 failures in 0.5 min = 12.00/min | many=0.50 fast=1.00
+                  score 67.5 = RISK 68/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=12.0 (normal ~1.4); minutes=0.5 (normal ~17.6) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 183.62.140.253 BLOCKED until 11:54:39
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a admin account with risk 68/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 183.62.140.253 (risk 68/100). Done: block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 12 at 2026-12-10 11:03:56  (event #496): IP_ATTACK
+  account=1234 (unknown)  ip=103.99.0.122  country=unknown
+  [FUZZY source IP] best window 5 min: 5 failures in 0.5 min = 10.00/min | many=0.25 fast=1.00
+                  score 53.8 + 15 spraying (5 accounts) = RISK 69/100 -> ALERT
+  [ML] attack probability 100% | anomaly: no | unusual: rate=10.0 (normal ~1.4); distinct=5.0 (normal ~1.7) -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 103.99.0.122 BLOCKED until 12:03:56
+  [LLM PROPOSAL] ['block_ip'] - "ip_attack on a unknown account with risk 69/100"
+  [ALERT TEXT, offline-stand-in] Security alert: password guessing from one IP on several accounts from 103.99.0.122 (risk 69/100). Done: block_ip.
+
+==========================================================================
+Events processed: 528 | unreadable lines skipped: 1480 | dropped (blocked IP): 431
+LLM (offline-stand-in): parsed 0 unknown-format lines | outputs: explain_ok=12, noise_lines_not_sent=1468, parse_log_rejected=12, proposal_ok=12
+ML reviews flagged: 10 | incidents flagged for review: 1
+Incidents: 12 | active locks: [] | blocked IPs: ['119.4.203.64', '183.62.140.253', '103.99.0.122']
+Highest risk seen: 103.207.39.16=40, 103.207.39.165=20, 103.207.39.212=40, 103.99.0.122=69, 104.192.3.34=40, 106.5.5.195=68, 112.95.230.3=68, 119.4.203.64=68, 123.235.32.19=71, 173.234.31.186=20, 175.102.13.6=20, 183.136.162.51=20, 183.62.140.253=68, 185.190.58.151=65, 187.141.143.180=68, 191.210.223.172=20, 195.154.37.122=40, 202.100.179.208=20, 5.188.10.180=68, 5.36.59.76=68, 52.80.34.196=20, 60.2.12.12=54, 88.147.143.242=20, root=71, uucp=20

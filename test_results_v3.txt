@@ -1,0 +1,111 @@
+##### run_tests.py
+Hand-calculated risk (6 failures / 2 min) = 53.5, code = 53.5 
+
+PASS  S01_admin_fast_foreign           detect@5  executed=['block_ip', 'lock_account', 'require_mfa_reset'] blocked=[]
+PASS  S02_normal_fast_home             detect@6  executed=['block_ip', 'force_password_reset'] blocked=[]
+PASS  S03_home_slow_many               detect@None  executed=[] blocked=[]
+PASS  S04_few_failures_abroad          detect@None  executed=[] blocked=[]
+PASS  S05_slow_attack_abroad           detect@8  executed=['block_ip', 'force_password_reset'] blocked=[]
+PASS  S06_admin_already_locked         detect@5  executed=['block_ip', 'require_mfa_reset'] blocked=['lock_account']
+PASS  S07_admin_no_mfa                 detect@5  executed=['block_ip', 'force_password_reset', 'lock_account'] blocked=['require_mfa_reset']
+PASS  S08_password_spraying            detect@4  executed=['block_ip'] blocked=[]
+PASS  S09_takeover_after_few_fails     detect@5  executed=['block_ip', 'force_password_reset', 'lock_account'] blocked=[]
+PASS  S10_unknown_account_garbage      detect@6  executed=['block_ip', 'force_password_reset'] blocked=[]
+PASS  S11_ssh_invalid_users            detect@4  executed=['block_ip'] blocked=[]
+PASS  S12_trusted_ip_not_blocked       detect@6  executed=['force_password_reset'] blocked=['block_ip']
+PASS  L1_legacy_admin_fast             detect@5  executed=['lock_account', 'require_mfa_reset'] blocked=[]
+PASS  L2_legacy_normal_fast            detect@5  executed=['force_password_reset'] blocked=[]
+PASS  L3_legacy_home_slow              detect@None  executed=[] blocked=[]
+PASS  L4_legacy_few_abroad             detect@None  executed=[] blocked=[]
+PASS  L5_legacy_slow_abroad            detect@8  executed=['force_password_reset'] blocked=[]
+PASS  L6_legacy_admin_locked           detect@5  executed=['require_mfa_reset'] blocked=['lock_account']
+PASS  L7_legacy_admin_no_mfa           detect@5  executed=['force_password_reset', 'lock_account'] blocked=['require_mfa_reset']
+
+19/19 scenarios passed
+PASS  guard: lock on locked account blocked
+PASS  guard: lock on temp-locked account blocked
+PASS  guard: MFA reset without MFA blocked
+PASS  guard: trusted IP never blocked
+PASS  guard: already-blocked IP not blocked again
+PASS  guard: protected account is never locked
+PASS  type check: unknown action rejected
+PASS  type check: nonexistent account rejected
+PASS  dry-run: incident found but nothing locked or blocked
+PASS  state: lock and IP block survive a restart
+PASS  state: temporary lock and IP block expire
+PASS  blocked IP: later events are dropped
+
+12/12 extra checks passed
+##### run_tests_ml_llm.py
+=== ML ===
+PASS  ML: RandomForest F1 >= fuzzy-alone F1 on held-out data   [RF 0.99 vs fuzzy 0.92]
+PASS  ML: ROC-AUC >= 0.95   [0.998]
+PASS  ML: slow home failures (9 in 56 min) look benign
+PASS  ML: fast abroad burst (12 in 2 min) looks like an attack
+PASS  grey zone: fuzzy alone misses a 20-failure slow home attack (risk stays 55)
+PASS  grey zone: ML flags it for human review (escalation off)
+PASS  grey zone: with ML escalation it is caught between failure 8 and 20   [detected at event 11]
+PASS  escalation creates no false alarm on the 4 benign scenarios   [false alarms: []]
+PASS  escalation ON: final actions unchanged for all 19 scenarios   [changed: []]
+
+=== LLM: understanding unknown log formats (NLP) ===
+PASS  JSON-lines logs: same attack, same actions, detected at event 5
+PASS  key=value logs: detected at event 6 (home country)
+PASS  without LLM the same lines are skipped (regex cannot read them)
+PASS  faulty LLM parse (chatty): every bad answer rejected, no crash, no action
+PASS  faulty LLM parse (bad_ip): every bad answer rejected, no crash, no action
+PASS  faulty LLM parse (bad_name): every bad answer rejected, no crash, no action
+
+=== LLM: proposals must pass the guard ===
+PASS  offline LLM proposal agrees with the rules on S01
+PASS  LLM proposes 'delete_database': whole proposal rejected, actions unchanged
+PASS  LLM wants an extra lock: guard allows it but it is NOT executed, incident flagged for review
+PASS  can_add list: the same extra lock IS executed when the operator allows it
+PASS  trusted IP still never blocked, even when the LLM asks
+
+=== LLM: invented alert text ===
+PASS  invented IP / account / risk / link in the alert text is rejected, template used
+PASS  true alert text passes the grounding check
+
+=== LLM: user reports (LLM suggests, logs verify) ===
+PASS  report with evidence in the logs -> precaution done
+PASS  report with NO evidence in the logs -> not acting
+PASS  report about an account that does not exist -> not acting
+PASS  'I am locked out' is not an attack claim -> no security action
+PASS  prompt injection (careful LLM) -> nothing happens
+PASS  prompt injection (LLM obeys, returns unlock_all_accounts) -> output rejected, nothing happens
+
+=== LLM: no API key / no internet ===
+PASS  Claude client without a key: agent still works exactly the same (falls back safely)
+
+29/29 ML+LLM checks passed
+##### run_tests_v3b.py
+PASS  approval: admin lock waits for a human, other actions still run
+PASS  approval: after approve() the lock is applied
+PASS  approval: a rejected action never runs
+PASS  approval: normal accounts are not held back (rule is for admins only)
+PASS  real log: the slow scanner 52.80.34.196 (5 failures / 3 h / 3 names) is now flagged for review   [flagged: ['103.99.0.122', '183.62.140.253', '5.188.10.180', '52.80.34.196']]
+PASS  real log: the legitimate IP is never flagged or blocked
+PASS  slow-probing review changes no action (still no locks on this log)
+PASS  log injection: the attack is still detected and the IP blocked
+PASS  log injection: no escape / control characters in the agent's output
+PASS  log injection: attacker-chosen names are never sent to the LLM
+
+10/10 v3b checks passed
+##### run_tests_ontology.py
+PASS  reasoner: risk 95 on admin   [got ['CriticalIncident', 'HighRiskIncident']]
+PASS  reasoner: risk 95 on normal user   [got ['HighRiskIncident']]
+PASS  reasoner: risk 55 on admin (below 60)   [got []]
+PASS  reasoner: risk exactly 60 on admin   [got ['CriticalIncident', 'HighRiskIncident']]
+PASS  reasoner: spraying: 6 accounts, risk 40   [got ['SprayingIncident']]
+PASS  reasoner: fast spraying: 8 accounts, risk 100   [got ['HighRiskIncident', 'SprayingIncident']]
+PASS  reasoner: takeover of an admin   [got ['CriticalIncident', 'HighRiskIncident', 'TakeoverIncident']]
+PASS  reasoner: takeover of a normal user   [got ['TakeoverIncident']]
+PASS  policy in ontology: 'root' is a ProtectedAccount, so it is never locked (config list empty)   [executed ['block_ip', 'force_password_reset']]
+PASS  policy in ontology: 10.0.0.5 is a TrustedIP, never blocked (config allowlist empty)
+PASS  cross-check on S01_admin_fast_foreign: OWL reasoner and rules agree   [classes [['CriticalIncident', 'HighRiskIncident']]]
+PASS  cross-check on S02_normal_fast_home: OWL reasoner and rules agree   [classes [['HighRiskIncident']]]
+PASS  cross-check on S09_takeover_after_few_fails: OWL reasoner and rules agree   [classes [['HighRiskIncident', 'TakeoverIncident']]]
+PASS  unknown admin-looking account is added to the ontology and still cross-checks correctly
+
+14/14 ontology checks passed

@@ -1,0 +1,21 @@
+{
+ "S01_admin_fast_foreign":      {"executed": ["lock_account","require_mfa_reset","block_ip"], "blocked": [], "detect_at_event": 5},
+ "S02_normal_fast_home":        {"executed": ["force_password_reset","block_ip"], "blocked": [], "detect_at_event": 6},
+ "S03_home_slow_many":          {"executed": [], "blocked": [], "detect_at_event": null},
+ "S04_few_failures_abroad":     {"executed": [], "blocked": [], "detect_at_event": null},
+ "S05_slow_attack_abroad":      {"executed": ["force_password_reset","block_ip"], "blocked": [], "detect_at_event": 8},
+ "S06_admin_already_locked":    {"executed": ["require_mfa_reset","block_ip"], "blocked": ["lock_account"], "detect_at_event": 5},
+ "S07_admin_no_mfa":            {"executed": ["lock_account","force_password_reset","block_ip"], "blocked": ["require_mfa_reset"], "detect_at_event": 5},
+ "S08_password_spraying":       {"executed": ["block_ip"], "blocked": [], "detect_at_event": 4},
+ "S09_takeover_after_few_fails":{"executed": ["lock_account","force_password_reset","block_ip"], "blocked": [], "detect_at_event": 5},
+ "S10_unknown_account_garbage": {"executed": ["force_password_reset","block_ip"], "blocked": [], "detect_at_event": 6, "skipped_lines": 3},
+ "S11_ssh_invalid_users":       {"executed": ["block_ip"], "blocked": [], "detect_at_event": 4},
+ "S12_trusted_ip_not_blocked":  {"executed": ["force_password_reset"], "blocked": ["block_ip"], "detect_at_event": 6},
+ "L1_legacy_admin_fast":        {"executed": ["lock_account","require_mfa_reset"], "blocked": [], "detect_at_event": 5},
+ "L2_legacy_normal_fast":       {"executed": ["force_password_reset"], "blocked": [], "detect_at_event": 5},
+ "L3_legacy_home_slow":         {"executed": [], "blocked": [], "detect_at_event": null},
+ "L4_legacy_few_abroad":        {"executed": [], "blocked": [], "detect_at_event": null},
+ "L5_legacy_slow_abroad":       {"executed": ["force_password_reset"], "blocked": [], "detect_at_event": 8},
+ "L6_legacy_admin_locked":      {"executed": ["require_mfa_reset"], "blocked": ["lock_account"], "detect_at_event": 5},
+ "L7_legacy_admin_no_mfa":      {"executed": ["lock_account","force_password_reset"], "blocked": ["require_mfa_reset"], "detect_at_event": 5}
+}

@@ -1,0 +1,35 @@
+PART 1 - the 19 test scenarios: right actions? (and: detected at the expected event?)
+
+  Full AuthSentry (default)                                      19/19
+  fuzzy logic -> plain counter (5 fails / 10 min)                19/19   detected at a different event: S02(5 vs 6), S05(5 vs 8), S08(5 vs 4), S10(5 vs 6), S11(5 vs 4), S12(5 vs 6), L5(5 vs 8)
+  NAIVE lockout: plain counter, NO time window (v1's complaint)  17/19   WRONG: S03, L3   detected at a different event: S02(5 vs 6), S05(5 vs 8), S08(5 vs 4), S10(5 vs 6), S11(5 vs 4), S12(5 vs 6), L5(5 vs 8)
+  no foreign-country bonus                                       17/19   WRONG: S05, L5   detected at a different event: S01(6 vs 5), S06(6 vs 5), S07(6 vs 5), S08(5 vs 4), S11(5 vs 4), L1(6 vs 5), L2(6 vs 5), L6(6 vs 5), L7(6 vs 5)
+  no password-spraying detection                                 19/19   detected at a different event: S08(5 vs 4), S11(5 vs 4)
+  no takeover detection                                          18/19   WRONG: S09
+  no guard (policy checks off)                                   14/19   WRONG: S06, S07, S12, L6, L7
+  only the 5-minute window                                       17/19   WRONG: S05, L5
+  only the 60-minute window                                      19/19
+  + ML escalation                                                19/19
+  config never_lock emptied (root is still protected by the ONTOLOGY) 19/19
+
+PART 2 - real SSH log: 527 failed logins, 12 persistent attacker IPs, 1 legitimate IP
+
+  Variant                                                        attackers blocked  failures stopped legit blocked root locked
+  Full AuthSentry (default)                                                 10/12               436             0          no
+  fuzzy logic -> plain counter (5 fails / 10 min)                           11/12               447             0          no
+  NAIVE lockout: plain counter, NO time window (v1's complaint)             12/12               447             0          no
+  no foreign-country bonus                                                  10/12               436             0          no
+  no password-spraying detection                                            10/12               435             0          no
+  no takeover detection                                                     10/12               436             0          no
+  no guard (policy checks off)                                              10/12               436             0         YES
+  only the 5-minute window                                                  10/12               436             0          no
+  only the 60-minute window                                                 10/12               436             0          no
+  + ML escalation                                                           11/12               440             0          no
+  config never_lock emptied (root is still protected by the ONTOLOGY)            10/12               436             0          no
+
+HOW TO READ THIS
+- Guard, takeover detection, foreign bonus and the long window each fix scenarios that break without them.
+- A plain counter WITH a time window matches fuzzy logic on these tests (and is even slightly better on the real log, where every failure is an attack).
+  Fuzzy logic is NOT proven better by these numbers. What it adds is a graded, explainable score that other signals (foreign, spraying, ML) can add to.
+- A counter with NO time window (the weakness named in the proposal) raises false alarms on slow, human-looking failures: that is why time matters.
+- Protecting root removes the one harmful action the real log exposed (locking the server owner out).

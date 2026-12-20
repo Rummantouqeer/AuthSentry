@@ -1,0 +1,7 @@
+2026-11-23 02:10:05 WARN auth: 12 failed login attempts for user 'admin_ali' from RU within 2 minutes
+2026-11-23 02:31:40 WARN auth: 10 failed sign-in attempts on account 'user_hina' from BR in 2 minutes
+2026-11-23 09:05:12 INFO auth: nine failed logins for 'user_bilal' from PK over 1 hour
+2026-11-23 11:47:59 INFO auth: 2 failed login attempts for 'user_zain' from DE in 5 minutes
+2026-11-23 14:20:33 WARN auth: twenty failed sign-in attempts on 'user_noor' from BR over 45 minutes
+2026-11-23 15:02:18 WARN auth: 15 failed login attempts for user 'admin_sara' from RU within 3 minutes
+2026-11-23 15:44:09 WARN auth: 11 failed login attempts for user 'admin_omar' from RU within 2 minutes

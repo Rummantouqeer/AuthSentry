@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuthSentry</title>
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--line:#ddd8cc;--ink:#2b2b2b;--mute:#6b6b6b;--navy:#1f3a5f;--red:#b5472f;--ok:#2e7d4f;--okbg:#e4f3ea;--bad:#b3261e;--badbg:#fbe9e7;--warn:#a86a00;--warnbg:#fff3d6;--pre:#f0ede5}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--line:#343a44;--ink:#e6e6e6;--mute:#9aa3ad;--navy:#2a4a78;--red:#e07a5f;--ok:#6fcf97;--okbg:#17301f;--bad:#ff8a80;--badbg:#3a1d1b;--warn:#ffcc66;--warnbg:#3a2f12;--pre:#161a20}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(90deg,#1f3a5f,#2c5282);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header h1{margin:0;font:600 24px Georgia,serif}header small{opacity:.8;display:block;font-size:12px}
+.sw{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.sp{flex:1}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}button.p{background:var(--navy);color:#fff;border-color:var(--navy)}button.w{background:transparent;color:#fff;border-color:#ffffff66}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 22px;max-width:1400px;margin:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font:600 15px Georgia,serif;color:var(--navy)}@media(prefers-color-scheme:dark){.card h2{color:#9db8e0}}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}input,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btns{display:grid;gap:8px}.btns button{text-align:left}.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;margin:2px 4px 2px 0;border:1px solid var(--line)}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.bad{background:var(--badbg);color:var(--bad);border-color:transparent}.chip.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.row{margin:6px 0}.row b{font-size:12px;color:var(--mute);font-weight:600;display:block}
+.sq{display:inline-block;width:14px;height:14px;border-radius:3px;margin:1px;background:var(--line)}.sq.s200{background:#2e7d4f}.sq.s401{background:#e0a800}.sq.s403,.sq.s423{background:#c0392b}
+.legend{font-size:11px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font:600 26px Georgia,serif;color:var(--navy)}@media(prefers-color-scheme:dark){.stat b{color:#9db8e0}}.stat span{font-size:12px;color:var(--mute)}
+.inc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.inc.takeover{border-left-color:#7b1fa2}.inc.ip_attack{border-left-color:#e0a800}.inc header{all:unset}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.top b{font-size:15px}.top span{color:var(--mute);font-size:12px}
+.bar{height:9px;background:var(--line);border-radius:6px;margin:8px 0 2px;overflow:hidden}.bar i{display:block;height:100%}.bar .lo{background:#e0a800}.bar .mid{background:#e8742c}.bar .hi{background:#c0392b}
+.alert{margin:8px 0;font-size:13px}.small{font-size:12px;color:var(--mute)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--navy);font-size:13px}@media(prefers-color-scheme:dark){summary{color:#9db8e0}}
+pre{background:var(--pre);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12px/1.4 Consolas,Menlo,monospace;white-space:pre-wrap;max-height:340px}
+.empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--navy)}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}.bar{position:relative}.bar u{position:absolute;left:60%;top:0;bottom:0;border-left:2px dashed var(--ink);opacity:.5;text-decoration:none}.meter{margin:8px 0}.mt{display:flex;justify-content:space-between;font-size:13px}.mt span{color:var(--mute)}.tree,.tree ul{list-style:none;padding-left:18px;margin:4px 0}.tree li{margin:7px 0}a{color:var(--navy)}
+</style></head><body>
+<header><div><h1>AuthSentry</h1><small>Ontology-based agent that detects and stops brute-force logins</small></div><div class="sp"></div>
+<label class="sw"><input type="checkbox" id="dry" style="width:auto"> Dry-run (only report, change nothing)</label>
+<label class="sw"><input type="checkbox" id="appr" style="width:auto"> Human approval for admin locks</label>
+<button class="w" id="reset">Reset demo</button></header>
+<div class="grid">
+<aside>
+ <div class="card"><h2>Management System: sign in</h2>
+  <div class="small">Type real or wrong credentials. AuthSentry watches this system live and reacts on its own.</div>
+  <label>Account</label><input id="lu" list="users" value="admin_ali" autocomplete="off"><datalist id="users"><option>admin_ali</option><option>admin_omar</option><option>user_hina</option><option>user_bilal</option><option>user_zain</option><option>user_noor</option></datalist>
+  <label>Password</label><input id="lp" type="password" placeholder="try a wrong one">
+  <label>Login from</label><select id="lip"><option value="10.0.0.50">Home network (10.0.0.50)</option><option value="198.51.100.77">Abroad (198.51.100.77)</option></select>
+  <div style="margin-top:10px"><button class="p" id="lgo">Log in</button> <span id="lres" class="small"></span></div>
+  <div class="hint">You can type any user name. Hint: user_zain's real password is <code>zain-pass</code>; the others are secret.</div></div>
+ <div class="card"><h2>Attack the system</h2><div class="btns" id="sc">
+  <button data-s="legit">1. A real user mistypes twice (should be left alone)</button>
+  <button data-s="brute">2. Fast brute force on admin_ali</button>
+  <button data-s="spray">3. Password spraying on 8 accounts</button>
+  <button data-s="takeover">4. Takeover: right password after 4 wrong ones</button></div>
+  <div class="hint">After an attacker is blocked, press "Reset demo" to run the same attack again.</div></div>
+ <div class="card"><h2>What the attacker saw</h2><div id="atk"><div class="small">No attack yet.</div></div>
+  <div class="legend"><i style="background:#2e7d4f"></i>got in<i style="background:#e0a800"></i>wrong password<i style="background:#c0392b"></i>refused (locked / blocked)</div></div>
+ <div class="card"><h2>Website state (real actions)</h2><div id="vs"></div></div>
+ <div class="card" id="apc" style="display:none"><h2>Waiting for a human</h2><div id="apl"></div></div>
+</aside>
+<section>
+ <div class="tabs"><button class="on" data-t="live">Live incidents</button><button data-t="onto">Ontology</button><button data-t="job">Real log and your own log</button><button data-t="raw">Website auth log</button></div>
+ <div id="t-live"><div class="two"><div class="card"><h2>Agent's live view: risk meters</h2><div id="meters"></div><div class="small">Dashed line = alert score (60).</div></div><div class="card"><h2>Login attempts the agent sees</h2><div id="stream"></div></div></div><div class="stats"><div class="stat"><b id="s1">0</b><span>login events seen</span></div><div class="stat"><b id="s2">0</b><span>incidents</span></div><div class="stat"><b id="s3">0</b><span>attempts stopped at the door</span></div><div class="stat"><b id="s4">0</b><span>flagged for review</span></div></div><div id="feed"></div></div>
+ <div id="t-job" style="display:none"><div class="card"><h2>Test AuthSentry on a log</h2>
+   <div class="small">Replay a real SSH server log, or upload your own log file (app format <code>AUTH FAIL user=.. ip=..</code> or Linux SSH auth.log). Nothing real is changed: it is a simulation.</div>
+   <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="p" id="real">Replay the real SSH log</button><span class="small">or</span><input type="file" id="file" style="width:auto"><button id="up">Analyze this file</button></div>
+   <div id="jobinfo" style="margin-top:12px"></div></div><div id="jobfeed"></div></div>
+ <div id="t-onto" style="display:none">
+ <div class="card"><h2>The ontology (OWL)</h2><div class="small">This is the knowledge the agent reasons with. The same file opens in Prot&eacute;g&eacute;: <a href="/authsentry.owl" download>download authsentry.owl</a>, then in Prot&eacute;g&eacute; use File &rarr; Open, and Reasoner &rarr; HermiT &rarr; Start reasoner.</div></div>
+ <div class="card"><h2>Ask the reasoner</h2><div class="small">Describe an incident. The OWL reasoner (HermiT) works out its class by itself.</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px"><div><label>Risk score (0-100)</label><input id="crisk" type="number" value="95" min="0" max="100"></div>
+  <div><label>Target account</label><select id="cacc"><option value="">none (an IP)</option><option>admin_ali</option><option>user_hina</option></select></div>
+  <div><label>Different accounts hit</label><input id="cdis" type="number" value="1" min="1"></div><div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;margin:8px 0"><input id="csuc" type="checkbox" style="width:auto"> a login succeeded</label></div></div>
+  <button class="p" id="ask" style="margin-top:10px">Ask the reasoner</button><div id="ares" style="margin-top:10px"></div></div>
+ <div class="card"><h2>Class tree</h2><div id="otree" class="small">Loading...</div></div>
+ <div class="card"><h2>Properties</h2><div id="oprops"></div></div><div class="card"><h2>Individuals</h2><div id="oinds"></div></div></div>
+<div id="t-raw" style="display:none"><div class="card"><h2>Auth log written by the website (last lines)</h2><pre id="raw"></pre></div></div>
+</section></div>
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});return r.json()}
+const ACT={lock_account:'Lock account',require_mfa_reset:'Require MFA reset',force_password_reset:'Force password reset',block_ip:'Block IP'};
+const KIND={brute_force:'Brute-force attack',takeover:'Account takeover',ip_attack:'Password guessing from one IP'};
+function card(i){const r=Math.round(i.risk||0),c=r>=80?'hi':r>=60?'mid':'lo',t=(i.ts||'').slice(11,19);
+ const ok=(i.executed||[]).map(a=>`<span class="chip ok">${esc(ACT[a]||a)}${i.dry_run?' (dry-run)':''}</span>`).join('');
+ const bad=(i.blocked||[]).map(a=>`<span class="chip bad">${esc(ACT[a]||a)} blocked by guard</span>`).join('');
+ const rev=i.review?'<span class="chip warn">Needs human review</span>':'';
+ return `<article class="inc ${esc(i.kind)}"><div class="top"><b>${esc(KIND[i.kind]||i.kind)}${i.account?' on '+esc(i.account)+' ('+esc(i.type)+')':''}</b><span>${esc(t)} &middot; IP ${esc(i.ip||'-')} &middot; ${esc(i.country||'country unknown')}</span></div>
+ <div class="bar"><i class="${c}" style="width:${Math.min(100,r)}%"></i></div><div class="small">Risk ${r}/100${i.ml_p!=null?' &middot; ML opinion: '+Math.round(i.ml_p*100)+'% attack':''}</div>
+ <div class="row">${ok||'<span class="small">No action taken.</span>'}${bad}${rev}</div>
+ ${i.blocked_text?`<div class="small">Why blocked: ${esc(i.blocked_text)}</div>`:''}
+ <div class="alert">${esc(i.alert)}</div>
+ <details><summary>Why did it decide this? (full reasoning)</summary><pre>${(i.trace||[]).map(esc).join('\n')}</pre></details></article>`}
+let sigLive='',sigJob='';
+function renderLive(s){
+ $('meters').innerHTML=(s.live||[]).length?s.live.map(m=>{const r=Math.round(m.risk),c=r>=80?'hi':r>=60?'mid':'lo';return `<div class="meter"><div class="mt"><b>${esc(m.kind==='ip'?'IP '+m.name:m.name)}</b><span>${m.failures} failed &middot; risk ${r}</span></div><div class="bar"><i class="${c}" style="width:${Math.min(100,r)}%"></i><u></u></div></div>`}).join(''):'<div class="small">Quiet. Type a wrong password on the left and watch a meter climb.</div>';
+ $('stream').innerHTML=(s.stream||[]).length?'<table>'+s.stream.map(e=>`<tr><td>${esc(e.ts)}</td><td><span class="chip ${e.ok?'ok':'bad'}">${e.ok?'OK':'FAIL'}</span></td><td>${esc(e.account)}</td><td>${esc(e.ip||'-')}</td></tr>`).join('')+'</table>':'<div class="small">No logins yet.</div>'}
+let ontoLoaded=false;
+async function loadOnto(){if(ontoLoaded)return;ontoLoaded=true;const o=await (await fetch('/api/ontology')).json();const kids={};
+ o.classes.forEach(c=>{(c.parents.length?c.parents:['Thing']).forEach(p=>(kids[p]=kids[p]||[]).push(c))});
+ const li=c=>`<li><b>${esc(c.name)}</b>${c.equiv.length?' <span class="chip warn">defined class</span>':''}<div class="small">${esc(c.comment)}${c.equiv.length?'<br><code>'+esc(c.equiv.join(' ; '))+'</code>':''}</div>${kids[c.name]?'<ul>'+kids[c.name].map(li).join('')+'</ul>':''}</li>`;
+ $('otree').innerHTML='<ul class="tree">'+(kids['Thing']||[]).map(li).join('')+'</ul>';
+ $('oprops').innerHTML='<table><tr><th>Property</th><th>Kind</th><th>Domain</th><th>Range</th></tr>'+o.properties.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.kind)}</td><td>${esc(p.domain.join(', '))}</td><td>${esc(p.range.join(', '))}</td></tr>`).join('')+'</table>';
+ $('oinds').innerHTML='<table><tr><th>Individual</th><th>Types (after reasoning)</th></tr>'+o.individuals.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.types.join(', '))}</td></tr>`).join('')+'</table>'}
+function render(s){renderLive(s);
+ $('dry').checked=s.mode.dry_run;$('appr').checked=s.mode.approval;
+ $('s1').textContent=s.stats.events;$('s2').textContent=s.stats.incidents;$('s3').textContent=s.stats.dropped;$('s4').textContent=s.stats.reviews;
+ document.querySelectorAll('#sc button').forEach(b=>b.disabled=s.running);
+ const sig=JSON.stringify(s.incidents.map(i=>i.n))+s.mode.dry_run;
+ if(sig!==sigLive){sigLive=sig;$('feed').innerHTML=s.incidents.length?s.incidents.map(card).join(''):'<div class="empty">No incidents yet. Press an attack button on the left and watch what the agent does.</div>'}
+ $('atk').innerHTML=s.attacks.length?s.attacks.map(a=>`<div class="row"><b>${esc(a.title)} &middot; ${esc(a.ip)}</b>${a.codes.map(c=>`<span class="sq s${c}" title="HTTP ${c}"></span>`).join('')}${a.done?'':' <span class="small">running...</span>'}</div>`).join(''):'<div class="small">No attack yet.</div>';
+ const v=s.victim,ch=(arr,cls)=>arr.map(x=>`<span class="chip ${cls}">${esc(x)}</span>`).join('')||'<span class="small">none</span>';
+ $('vs').innerHTML=`<div class="row"><b>Locked accounts</b>${ch(v.locked,'bad')}</div><div class="row"><b>Blocked IPs</b>${ch(v.blocked,'bad')}</div><div class="row"><b>Password reset forced</b>${ch(v.must_reset,'warn')}</div><div class="row"><b>MFA reset required</b>${ch(v.mfa_reset,'warn')}</div>`;
+ $('apc').style.display=s.approvals.length?'block':'none';
+ $('apl').innerHTML=s.approvals.map(a=>`<div class="row">${esc(ACT[a.action]||a.action)} on ${esc(a.account)}<br><button class="p" data-ap="${a.id}" data-d="approve">Approve</button> <button data-ap="${a.id}" data-d="reject">Reject</button></div>`).join('');
+ $('raw').textContent=(s.log||[]).join('\n')||'(empty)';
+ const j=s.job;
+ if(j){const pc=j.total?Math.round(100*j.progress/j.total):0;
+  let info=`<b>${esc(j.label)}</b><div class="prog"><i style="width:${pc}%"></i></div><div class="small">${j.status==='done'?'Finished':'Reading log...'} (${j.progress} of ${j.total} lines)</div>`;
+  if(j.summary){const m=j.summary;info+=`<table><tr><th>Log lines</th><th>Failed logins</th><th>Incidents</th><th>Attempts stopped</th><th>IPs blocked</th><th>Needs review</th></tr><tr><td>${m.lines}</td><td>${m.failed}</td><td>${m.incidents}</td><td>${m.stopped}${m.failed?' ('+Math.round(100*m.stopped/m.failed)+'% of failed)':''}</td><td>${m.blocked_ips.length}</td><td>${m.reviews}</td></tr></table>`}
+  $('jobinfo').innerHTML=info;const sg=JSON.stringify(j.incidents.map(i=>i.n))+j.status;
+  if(sg!==sigJob){sigJob=sg;$('jobfeed').innerHTML=j.incidents.map(card).join('')}}
+}
+async function refresh(){try{render(await (await fetch('/api/state')).json())}catch(e){}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['live','onto','job','raw'].forEach(t=>$('t-'+t).style.display=t===b.dataset.t?'block':'none')});
+document.querySelectorAll('#sc button').forEach(b=>b.onclick=async()=>{await api('/api/scenario',{name:b.dataset.s});refresh()});
+$('reset').onclick=async()=>{await api('/api/reset');sigLive=sigJob='';$('lres').textContent='';refresh()};
+$('dry').onchange=$('appr').onchange=async()=>{await api('/api/mode',{dry_run:$('dry').checked,approval:$('appr').checked});sigLive='';refresh()};
+$('lgo').onclick=async()=>{const r=await api('/api/login',{user:$('lu').value,password:$('lp').value,ip:$('lip').value});$('lres').innerHTML='<span class="chip '+(r.code===200?'ok':'bad')+'">HTTP '+r.code+': '+esc(r.message)+'</span>';$('lp').value='';refresh()};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('lgo').click()};
+document.querySelector('[data-t=onto]').addEventListener('click',loadOnto);
+$('ask').onclick=async()=>{$('ares').innerHTML='<span class="small">Asking the reasoner (about 2 seconds)...</span>';
+ const r=await api('/api/classify',{risk:+$('crisk').value,account:$('cacc').value,distinct:+$('cdis').value,succeeded:$('csuc').checked});
+ const why={HighRiskIncident:'risk is 60 or more',SprayingIncident:'4 or more different accounts',TakeoverIncident:'a login succeeded after many failures',CriticalIncident:'serious AND aimed at an admin account'};
+ $('ares').innerHTML=r.classes.length?r.classes.map(c=>`<div class="row"><span class="chip bad">${esc(c)}</span> <span class="small">${esc(why[c]||'')}</span></div>`).join(''):'<span class="small">No special incident class applies.</span>'};
+$('real').onclick=async()=>{const r=await api('/api/replay_real');if(!r.started)alert('A job is already running.');refresh()};
+$('up').onclick=async()=>{const f=$('file').files[0];if(!f){alert('Choose a log file first.');return}const r=await api('/api/analyze',{name:f.name,text:await f.text()});if(!r.started)alert('A job is already running.');refresh()};
+$('apl').onclick=async e=>{const b=e.target.closest('button[data-ap]');if(b){await api('/api/approve',{id:+b.dataset.ap,decision:b.dataset.d});refresh()}};
+refresh();setInterval(refresh,700);
+</script></body></html>

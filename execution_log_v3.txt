@@ -1,0 +1,83 @@
+AuthSentry v3 started (ACTIVE mode), watching data/demo_stream.log
+
+--------------------------------------------------------------------------
+INCIDENT 1 at 2026-12-09 10:00:18  (event #4): IP_ATTACK
+  account=postgres (unknown)  ip=198.51.100.7  country=RU
+  [FUZZY source IP] best window 5 min: 4 failures in 0.5 min = 8.00/min | many=0.00 fast=1.00
+                  score 40.0 + 10 foreign + 15 spraying (4 accounts) = RISK 65/100 -> ALERT
+  [ML] second opinion: 100% attack -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 198.51.100.7 BLOCKED until 11:00:18
+  [LLM] [LLM: offline] Security alert: password guessing from one source IP (fast attempts or many accounts) on several accounts from 198.51.100.7 (risk 65/100). Done: block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 2 at 2026-12-09 11:01:20  (event #15): TAKEOVER
+  account=user_hina (normal)  ip=203.0.113.9  country=BR
+  [TAKEOVER] a successful login came after >= 4 failures from the same IP
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R8(p=120)
+             FIRE R8 takeover detected:  compromised(i) => threat(i, takeover)
+    cycle 2: ready = R9(p=75)
+             FIRE R9 takeover response:  threat(i, takeover) => propose(lock_account), propose(force_password_reset), propose(block_ip)
+  [GUARD] type check + policy check:
+           lock_account: allowed
+  [ACT] ACCOUNT user_hina LOCKED until 12:01:20
+           force_password_reset: allowed
+  [ACT] FORCE_PASSWORD_RESET set for user_hina
+           block_ip: allowed
+  [ACT] IP 203.0.113.9 BLOCKED until 12:01:20
+  [LLM] [LLM: offline] Security alert: a possible account takeover (login succeeded after many failures) on user_hina from 203.0.113.9 (risk 100/100). Done: lock_account, force_password_reset, block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 3 at 2026-12-09 12:00:40  (event #20): BRUTE_FORCE
+  account=admin_ali (admin)  ip=198.51.100.9  country=RU
+  [FUZZY account] best window 5 min: 5 failures in 0.7 min = 7.50/min | many=0.25 fast=1.00
+                  score 53.8 + 10 foreign = RISK 64/100 -> ALERT
+  [FUZZY source IP] best window 5 min: 5 failures in 0.7 min = 7.50/min | many=0.25 fast=1.00
+                  score 53.8 + 10 foreign = RISK 64/100 -> ALERT
+  [ML] second opinion: 100% attack -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R1(p=100), R10(p=85)
+             conflict -> R1 wins (highest priority)
+             FIRE R1 detect brute force:  alert(i) => threat(i, brute_force)
+    cycle 2: ready = R2(p=90), R10(p=85), R5(p=10)
+             conflict -> R2 wins (highest priority)
+             FIRE R2 admin is critical:  threat(i, brute_force) & account(i, admin) => level(i, critical)
+    cycle 3: ready = R10(p=85), R3(p=80), R5(p=10)
+             conflict -> R10 wins (highest priority)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+    cycle 4: ready = R3(p=80)
+             FIRE R3 lock + MFA reset:  level(i, critical) => propose(lock_account), propose(require_mfa_reset)
+  [GUARD] type check + policy check:
+           lock_account: allowed
+  [ACT] ACCOUNT admin_ali LOCKED until 12:30:40
+           require_mfa_reset: allowed
+  [ACT] REQUIRE_MFA_RESET set for admin_ali
+           block_ip: allowed
+  [ACT] IP 198.51.100.9 BLOCKED until 13:00:40
+  [LLM] [LLM: offline] Security alert: a brute force attack on admin_ali from 198.51.100.9 (risk 64/100). Done: lock_account, require_mfa_reset, block_ip.
+
+--------------------------------------------------------------------------
+INCIDENT 4 at 2026-12-09 13:00:30  (event #31): IP_ATTACK
+  account=user_noor (normal)  ip=198.51.100.50  country=RU
+  [FUZZY account] best window 5 min: 1 failures in 0.5 min = 2.00/min | many=0.00 fast=0.33
+                  score 20.0 + 10 foreign = RISK 30/100 -> below alert
+  [FUZZY source IP] best window 5 min: 4 failures in 0.5 min = 8.00/min | many=0.00 fast=1.00
+                  score 40.0 + 10 foreign + 15 spraying (4 accounts) = RISK 65/100 -> ALERT
+  [ML] second opinion: 100% attack -> agrees
+  [RULES] forward chaining (py_rete):
+    cycle 1: ready = R10(p=85)
+             FIRE R10 block source IP:  src_alert(i) => propose(block_ip)
+  [GUARD] type check + policy check:
+           block_ip: allowed
+  [ACT] IP 198.51.100.50 BLOCKED until 14:00:30
+  [LLM] [LLM: offline] Security alert: password guessing from one source IP (fast attempts or many accounts) on several accounts from 198.51.100.50 (risk 65/100). Done: block_ip.
+
+==========================================================================
+Events processed: 35 | unreadable lines skipped: 0 | dropped (blocked IP): 17
+Incidents: 4 | active locks: [] | blocked IPs: ['198.51.100.50']
+Highest risk seen: 198.51.100.50=65, 198.51.100.7=65, 198.51.100.9=64, 203.0.113.9=50, admin_ali=64, user_bilal=30, user_hina=50, user_noor=30, user_zain=30

@@ -1,0 +1,53 @@
+Demo management-system login running on 127.0.0.1:42957; auth log: /tmp/tmp3aggto2l/app_auth.log
+
+=== 1. A real user mistypes twice, then logs in (must NOT be punished) ===
+  HTTP codes: [401, 401, 200]
+  AuthSentry says:
+    (nothing - no threat)
+  PASS  legit user got in and was not locked or blocked
+
+=== 2. Fast brute force on admin_ali from 198.51.100.9 (40 guesses) ===
+  HTTP codes: [401, 401, 401, 401, 401, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403, 403]
+  AuthSentry says:
+    INCIDENT 1 at 2026-12-15 01:58:35  (event #8): BRUTE_FORCE
+    [FUZZY account] best window 5 min: 5 failures in 0.5 min = 10.00/min | many=0.25 fast=1.00
+    [FUZZY source IP] best window 5 min: 5 failures in 0.5 min = 10.00/min | many=0.25 fast=1.00
+    [ML] attack probability 98% | anomaly: yes | unusual: rate=10.0 (normal ~1.4); night=1.0 (normal ~0.1) -> agrees
+    [ACT] ACCOUNT admin_ali LOCKED until 02:28:35  [website answered HTTP 200]
+    [ACT] REQUIRE_MFA_RESET set for admin_ali  [website answered HTTP 200]
+    [ACT] IP 198.51.100.9 BLOCKED until 02:58:35  [website answered HTTP 200]
+  guesses that reached the login before the block: 5 of 40; refused afterwards: 35
+  PASS  attacker never got in
+  PASS  admin_ali locked, attacker IP blocked, on the real website
+  PASS  attack stopped quickly (at most 10 guesses leaked)
+
+=== 3. Password spraying: one guess on each of 8 accounts from 198.51.100.50 ===
+  HTTP codes: [401, 401, 401, 401, 403, 403, 403, 403]
+  AuthSentry says:
+    INCIDENT 2 at 2026-12-15 01:58:38  (event #12): IP_ATTACK
+    [FUZZY account] best window 5 min: 1 failures in 0.5 min = 2.00/min | many=0.00 fast=0.33
+    [FUZZY source IP] best window 5 min: 4 failures in 0.5 min = 8.00/min | many=0.00 fast=1.00
+    [ML] attack probability 79% | anomaly: yes | unusual: rate=8.0 (normal ~1.4); night=1.0 (normal ~0.1) -> agrees
+    [ACT] IP 198.51.100.50 BLOCKED until 02:58:38  [website answered HTTP 200]
+  PASS  spraying source blocked even though no single account had many failures
+
+=== 4. Takeover: attacker gets the password right after 4 wrong guesses (from 203.0.113.9) ===
+  HTTP codes: [401, 401, 401, 401, 200]
+  AuthSentry says:
+    INCIDENT 3 at 2026-12-15 01:58:39  (event #17): TAKEOVER
+    [TAKEOVER] a successful login came after >= 4 failures from the same IP
+    [ACT] ACCOUNT user_hina LOCKED until 02:58:39  [website answered HTTP 200]
+    [ACT] FORCE_PASSWORD_RESET set for user_hina  [website answered HTTP 200]
+    [ACT] IP 203.0.113.9 BLOCKED until 02:58:39  [website answered HTTP 200]
+  attacker tries the stolen password again: 403
+  PASS  honest result: the correct guess DID work once (no system can stop a first valid login)
+  PASS  then contained: account locked, password reset forced, IP blocked, stolen password refused
+
+=== 5. Innocent users are still fine at the end ===
+  user_zain login: 200
+  PASS  an unrelated user can still log in
+
+Final state of the website: {"locked": ["admin_ali", "user_hina"], "blocked_ips": ["198.51.100.50", "198.51.100.9", "203.0.113.9"], "must_reset": ["user_hina"], "mfa_reset": ["admin_ali"]}
+AuthSentry handled 17 events and 3 incidents, dropped 0 events from blocked IPs.
+
+8/8 live-demo checks passed

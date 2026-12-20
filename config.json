@@ -1,0 +1,88 @@
+{
+  "home_country": "PK",
+  "alert_score": 60,
+  "foreign_bonus": 10,
+  "spray_bonus": 15,
+  "spray_min_accounts": 4,
+  "spray_window_minutes": 5,
+  "windows_minutes": [
+    5,
+    60
+  ],
+  "fuzzy": {
+    "many": [
+      4,
+      8
+    ],
+    "fast": [
+      1,
+      4
+    ]
+  },
+  "min_span_minutes": 0.5,
+  "cooldown_minutes": 15,
+  "lock_minutes": {
+    "admin": 30,
+    "normal": 60
+  },
+  "ip_block_minutes": 60,
+  "takeover_min_failures": 4,
+  "takeover_window_minutes": 10,
+  "admin_name_patterns": [
+    "^admin",
+    "^root$",
+    "^administrator$"
+  ],
+  "allowlist_ips": [
+    "10.0.0.5"
+  ],
+  "ip_country": {
+    "198.51.100.0/24": "RU",
+    "203.0.113.0/24": "BR",
+    "192.0.2.0/24": "DE"
+  },
+  "private_ranges_are_home": true,
+  "log_year": 2026,
+  "dry_run": false,
+  "ml": {
+    "escalate": false,
+    "grey_min": 45,
+    "escalate_prob": 0.8
+  },
+  "llm": {
+    "can_add": [],
+    "min_report_failures": 3,
+    "skip_patterns": [
+      "pam_unix",
+      "Received disconnect",
+      "Connection closed",
+      "Did not receive identification",
+      "reverse mapping",
+      "Invalid user",
+      "input_userauth_request",
+      "PAM \\d+ more",
+      "error: ",
+      "Disconnecting",
+      "Bad protocol version",
+      "Connection reset",
+      "Corrupted MAC"
+    ]
+  },
+  "never_lock": [],
+  "features": {
+    "guard": true,
+    "fuzzy_mode": "fuzzy",
+    "takeover": true,
+    "spray": true,
+    "foreign": true
+  },
+  "count_threshold": 5,
+  "long_window": {
+    "minutes": 1440,
+    "min_failures": 5,
+    "min_accounts": 3
+  },
+  "approval": {
+    "required_for": []
+  }
+}

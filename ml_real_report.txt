@@ -1,0 +1,7 @@
+527 real attack windows from 23 attacker IPs
+
+Training data                  attacks caught  early (<=5 fails)  false alarms (simulated normal)
+simulated only                           72%                14%                             1.1%
+simulated + real attackers               80%                50%                             0.9%
+
+(recall is measured only on attacker IPs the model never saw during training)

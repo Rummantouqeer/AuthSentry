@@ -1,0 +1,18 @@
+Grid: 135 settings; 18 keep false alarms <= 2% on the tuning half.
+
+setting (alert, many-limit, fast-limit, foreign bonus)   false alarms sim recall real recall real early
+hand-chosen (current default) (60, 8, 4, 10) [tuning half]        4.6%        88%         90%         0%
+hand-chosen (current default) (60, 8, 4, 10) [HELD-OUT half]        5.7%        89%         55%         5%
+best found on tuning half (65, 10, 3, 15) [tuning half]         1.8%        86%         89%         0%
+best found on tuning half (65, 10, 3, 15) [HELD-OUT half]        1.7%        87%         50%         0%
+
+Top 5 settings on the tuning half: [(65, 10, 3, 15), (65, 10, 3, 10), (65, 10, 4, 15), (65, 10, 4, 10), (65, 10, 6, 15)]
+
+TWO PROFILES, end to end
+profile                    scenarios right  detected later than expected  real log: attackers blocked  failures stopped
+default (60,8,4,+10)                 19/19                          none                        10/12               436
+tuned (65,10,3,+15)                  19/19S01, S02, S05, S06, S07, S10, S12, L1, L2, L5, L6, L7                         7/12               431
+
+DECISION: the default stays (60, 8, 4, +10). The data-tuned setting cuts false alarms on simulated normal windows (5% -> 1.7%) but, end to end,
+it blocks only 7 of 12 real attackers (default: 10 of 12) and detects 12 scenarios later. A per-window objective hides that cost.
+config_tuned.json is kept as a "conservative" profile for places where false alarms hurt more than a few extra failed guesses.

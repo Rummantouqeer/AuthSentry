@@ -1,0 +1,27 @@
+ML evaluation on 4000 NEW simulated windows (2000 normal, 2000 attack)
+
+Method                       Precision  Recall     F1   TN   FP   FN   TP
+RandomForest                      1.00    0.98   0.99  1991    9   46 1954
+Fuzzy logic alone                 0.95    0.88   0.92  1908   92  234 1766
+IsolationForest (anomaly)         0.98    0.87   0.92  1968   32  255 1745
+
+RandomForest ROC-AUC: 0.998
+Feature importance: failures=0.55, rate=0.23, foreign=0.08, minutes=0.07, distinct=0.04, night=0.03
+
+Examples (probability of attack):
+  9 failures in 56 min, home, 1 account      p=0.02 anomaly=no
+  4 failures in 0.7 min, home                p=0.11 anomaly=no
+  5 failures in 0.7 min, home                p=0.69 anomaly=no
+  5 failures in 0.7 min, abroad, night       p=0.95 anomaly=yes
+  12 failures in 2 min, abroad               p=1.00 anomaly=yes
+  8 failures, 8 accounts, 1.5 min            p=0.99 anomaly=yes
+  7 failures, 5 accounts, 50 min (office)    p=0.01 anomaly=no
+
+Grey zone (fuzzy risk 45-59): 2367 windows, 955 attacks, 1412 normal
+ ML threshold   attacks caught early   normal wrongly escalated
+          0.5                    851                         55
+          0.6                    822                         13
+         0.65                    810                         13
+          0.7                    767                          7
+          0.8                    732                          0
+          0.9                    706                          0

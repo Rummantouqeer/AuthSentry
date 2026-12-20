@@ -1,0 +1,4 @@
+owlready2
+py_rete
+scikit-learn
+numpy
